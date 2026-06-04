@@ -10,4 +10,19 @@ export const auth = betterAuth({
     connectionString: process.env.DATABASE_URL,
     ssl: true,
   }),
+  // Email Providers
+  emailAndPassword: {
+    enabled: true,
+  },
+  // Social Providers
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID as string,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+    },
+  },
 });
