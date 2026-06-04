@@ -1,17 +1,42 @@
-"use client";
+'use client';
 
-import type { SubmitEvent } from "react";
-import { AuthDivider } from "../components/auth-divider";
-import { AuthField } from "../components/auth-field";
-import { SocialSignInButtons } from "../components/social-sign-in-buttons";
+import type { SubmitEvent } from 'react';
+import { authClient } from '@/lib/auth-client';
+
+import { AuthDivider } from '../components/auth-divider';
+import { AuthField } from '../components/auth-field';
+import { SocialSignInButtons } from '../components/social-sign-in-buttons';
 
 export function LoginForm() {
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const email = formData.get("email");
-    const password = formData.get("password");
-    console.log("Login:", { email, password });
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+    console.log('Login:', { email, password });
+
+    const { data, error } = await authClient.signIn.email(
+      {
+        email, // user email address
+        password, // user password -> min 8 characters by default
+        callbackURL: '/dashboard', // A URL to redirect to after the user verifies their email (optional)
+      },
+      {
+        onRequest: (ctx) => {
+          //show loading
+          console.log('Loading...');
+        },
+        onSuccess: (ctx) => {
+          //redirect to the dashboard or sign in page
+          console.log('Success...');
+        },
+        onError: (ctx) => {
+          // display the error message
+          alert(ctx.error.message);
+          console.log('Error...');
+        },
+      }
+    );
   }
 
   return (
@@ -19,26 +44,26 @@ export function LoginForm() {
       <SocialSignInButtons />
       <AuthDivider />
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <AuthField
-        id="email"
-        label="Email"
-        type="email"
-        name="email"
-        autoComplete="email"
-      />
-      <AuthField
-        id="password"
-        label="Contraseña"
-        type="password"
-        name="password"
-        autoComplete="current-password"
-      />
-      <button
-        type="submit"
-        className="mt-1 h-11 rounded-lg bg-zinc-900 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-      >
-        Entrar
-      </button>
+        <AuthField
+          id="email"
+          label="Email"
+          type="email"
+          name="email"
+          autoComplete="email"
+        />
+        <AuthField
+          id="password"
+          label="Contraseña"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+        />
+        <button
+          type="submit"
+          className="mt-1 h-11 rounded-lg bg-zinc-900 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          Entrar
+        </button>
       </form>
     </>
   );
