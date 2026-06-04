@@ -1,7 +1,9 @@
 "use client";
 
 import type { SubmitEvent } from "react";
+import { AuthDivider } from "../components/auth-divider";
 import { AuthField } from "../components/auth-field";
+import { SocialSignInButtons } from "../components/social-sign-in-buttons";
 
 export function LoginForm() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -13,7 +15,10 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <>
+      <SocialSignInButtons />
+      <AuthDivider />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <AuthField
         id="email"
         label="Email"
@@ -34,6 +39,7 @@ export function LoginForm() {
       >
         Entrar
       </button>
-    </form>
+      </form>
+    </>
   );
 }
