@@ -18,10 +18,12 @@ export const auth = betterAuth({
   // Social Providers
   socialProviders: {
     google: {
+      // Redirect URL: http://localhost:3000/api/auth/callback/google
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
     github: {
+      // Redirect URL:
       clientId: process.env.GITHUB_CLIENT_ID as string,
       clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
     },
