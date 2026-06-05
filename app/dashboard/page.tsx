@@ -1,3 +1,6 @@
+import { auth } from '@/lib/auth'; // path to your Better Auth server instance
+import { headers } from 'next/headers';
+
 import { StatCard } from './components/stat-card';
 import { UserEmailInformation } from './components/user-email-information';
 
@@ -27,6 +30,10 @@ const recentActivity = [
     time: 'Hace 3 h',
   },
 ];
+
+const session = await auth.api.getSession({
+  headers: await headers(), // you need to pass the headers object.
+});
 
 export default function DashboardPage() {
   return (
@@ -69,7 +76,7 @@ export default function DashboardPage() {
             <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
               <div className="border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
                 <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  Actividad para: TEST_USER
+                  Actividad para: {session?.user?.name}
                 </h2>
               </div>
               <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
