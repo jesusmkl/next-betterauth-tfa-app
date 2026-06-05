@@ -17,7 +17,7 @@ export const auth = betterAuth({
   // Email Providers
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
   },
   // Social Providers
   socialProviders: {

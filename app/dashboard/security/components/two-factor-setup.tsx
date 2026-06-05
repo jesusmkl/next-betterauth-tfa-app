@@ -8,7 +8,7 @@ type TwoFactorSetupProps = {
   totpUri: string;
   secretKey: string;
   backupCodes: string[];
-  onComplete: () => void;
+  onComplete: (verificationCode: string) => void;
   onCancel: () => void;
 };
 
@@ -21,7 +21,9 @@ export function TwoFactorSetup({
 }: TwoFactorSetupProps) {
   const [codesAcknowledged, setCodesAcknowledged] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
-  const [copyFeedback, setCopyFeedback] = useState<'secret' | 'codes' | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<'secret' | 'codes' | null>(
+    null
+  );
 
   const isVerificationComplete = verificationCode.length === 6;
   const canComplete = codesAcknowledged && isVerificationComplete;
@@ -120,7 +122,9 @@ export function TwoFactorSetup({
             onClick={handleCopyCodes}
             className="mt-4 h-10 rounded-lg border border-zinc-300 px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
           >
-            {copyFeedback === 'codes' ? 'Códigos copiados' : 'Copiar todos los códigos'}
+            {copyFeedback === 'codes'
+              ? 'Códigos copiados'
+              : 'Copiar todos los códigos'}
           </button>
 
           <label className="mt-5 flex cursor-pointer items-start gap-3">
@@ -166,7 +170,7 @@ export function TwoFactorSetup({
         </button>
         <button
           type="button"
-          onClick={onComplete}
+          onClick={() => onComplete(verificationCode)}
           disabled={!canComplete}
           className="h-11 rounded-lg bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
