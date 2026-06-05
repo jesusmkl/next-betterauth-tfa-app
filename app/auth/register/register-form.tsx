@@ -6,8 +6,11 @@ import type { SubmitEvent } from 'react';
 import { AuthDivider } from '../components/auth-divider';
 import { AuthField } from '../components/auth-field';
 import { SocialSignInButtons } from '../components/social-sign-in-buttons';
+import { useRouter } from 'next/navigation';
 
 export function RegisterForm() {
+  const router = useRouter();
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -31,6 +34,7 @@ export function RegisterForm() {
         onSuccess: (ctx) => {
           //redirect to the dashboard or sign in page
           console.log('Success...');
+          router.push('/'); // pantalla de verificacion de email
         },
         onError: (ctx) => {
           // display the error message
@@ -39,6 +43,8 @@ export function RegisterForm() {
         },
       }
     );
+
+    console.log({ data, error });
   }
 
   return (

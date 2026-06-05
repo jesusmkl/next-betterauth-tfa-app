@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PasswordConfirmModal } from './password-confirm-modal';
 import { TwoFactorSetup } from './two-factor-setup';
+import { authClient } from '@/lib/auth-client';
 
 type TwoFactorSettingsProps = {
   isEnabled?: boolean;
@@ -14,26 +15,13 @@ type SetupData = {
   backupCodes: string[];
 };
 
-// Datos de ejemplo para el diseño. Se reemplazarán por la respuesta del servidor.
-const MOCK_SETUP_DATA: SetupData = {
-  totpUri:
-    'otpauth://totp/DemoApp:usuario@ejemplo.com?secret=JBSWY3DPEHPK3PXP&issuer=DemoApp',
-  secretKey: 'JBSWY3DPEHPK3PXP',
-  backupCodes: [
-    '8f3a-2b1c',
-    'd4e5-6f7a',
-    '1c2d-3e4f',
-    '9a8b-7c6d',
-    '5e4f-3a2b',
-    '7c8d-9e0f',
-    '2b3c-4d5e',
-    '6f7a-8b9c',
-  ],
-};
-
-export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps) {
+export function TwoFactorSettings({
+  isEnabled = false,
+}: TwoFactorSettingsProps) {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [modalAction, setModalAction] = useState<'enable' | 'disable'>('enable');
+  const [modalAction, setModalAction] = useState<'enable' | 'disable'>(
+    'enable'
+  );
   const [setupData, setSetupData] = useState<SetupData | null>(null);
 
   function handleOpenPasswordModal(action: 'enable' | 'disable') {
@@ -45,12 +33,28 @@ export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps)
     setShowPasswordModal(false);
   }
 
-  function handlePasswordConfirmed(_password: string) {
+  async function handlePasswordConfirmed(_password: string) {
     setShowPasswordModal(false);
 
     if (modalAction === 'enable') {
-      // TODO: llamar al servidor con la contraseña y usar su respuesta
-      setSetupData(MOCK_SETUP_DATA);
+      const { data, error } = await authClient.twoFactor.enable(
+        {
+          password: _password,
+        },
+        {
+          onRequest: () => {
+            console.log('Cargando...');
+          },
+          onSuccess: () => {
+            console.log('Success...');
+          },
+          onError: () => {
+            console.log('Error...');
+          },
+        }
+      );
+
+      console.log({ data, error });
       return;
     }
 
