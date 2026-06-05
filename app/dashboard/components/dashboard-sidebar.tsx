@@ -1,13 +1,19 @@
-import Link from "next/link";
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 const navItems = [
-  { href: "/dashboard", label: "Resumen", active: true },
-  { href: "#", label: "Usuarios", active: false },
-  { href: "#", label: "Sesiones", active: false },
-  { href: "#", label: "Ajustes", active: false },
+  { href: '/dashboard', label: 'Resumen' },
+  { href: '/dashboard/security', label: 'Seguridad' },
+  { href: '#', label: 'Usuarios' },
+  { href: '#', label: 'Sesiones' },
+  { href: '#', label: 'Ajustes' },
 ];
 
 export function DashboardSidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className="flex w-56 shrink-0 flex-col border-r border-zinc-200 bg-white px-4 py-6 dark:border-zinc-800 dark:bg-zinc-950">
       <div className="mb-8 px-2">
@@ -19,19 +25,23 @@ export function DashboardSidebar() {
         </p>
       </div>
       <nav className="flex flex-col gap-1">
-        {navItems.map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            className={
-              item.active
-                ? "rounded-lg bg-zinc-100 px-3 py-2 text-sm font-medium text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-                : "rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
-            }
-          >
-            {item.label}
-          </Link>
-        ))}
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={
+                isActive
+                  ? 'rounded-lg bg-zinc-100 px-3 py-2 text-sm font-medium text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50'
+                  : 'rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50'
+              }
+            >
+              {item.label}
+            </Link>
+          );
+        })}
       </nav>
       <div className="mt-auto border-t border-zinc-200 pt-4 dark:border-zinc-800">
         <Link
