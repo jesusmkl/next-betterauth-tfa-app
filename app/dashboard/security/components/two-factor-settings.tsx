@@ -2,14 +2,39 @@
 
 import { useState } from 'react';
 import { PasswordConfirmModal } from './password-confirm-modal';
+import { TwoFactorSetup } from './two-factor-setup';
 
 type TwoFactorSettingsProps = {
   isEnabled?: boolean;
 };
 
+type SetupData = {
+  totpUri: string;
+  secretKey: string;
+  backupCodes: string[];
+};
+
+// Datos de ejemplo para el diseño. Se reemplazarán por la respuesta del servidor.
+const MOCK_SETUP_DATA: SetupData = {
+  totpUri:
+    'otpauth://totp/DemoApp:usuario@ejemplo.com?secret=JBSWY3DPEHPK3PXP&issuer=DemoApp',
+  secretKey: 'JBSWY3DPEHPK3PXP',
+  backupCodes: [
+    '8f3a-2b1c',
+    'd4e5-6f7a',
+    '1c2d-3e4f',
+    '9a8b-7c6d',
+    '5e4f-3a2b',
+    '7c8d-9e0f',
+    '2b3c-4d5e',
+    '6f7a-8b9c',
+  ],
+};
+
 export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps) {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [modalAction, setModalAction] = useState<'enable' | 'disable'>('enable');
+  const [setupData, setSetupData] = useState<SetupData | null>(null);
 
   function handleOpenPasswordModal(action: 'enable' | 'disable') {
     setModalAction(action);
@@ -24,11 +49,21 @@ export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps)
     setShowPasswordModal(false);
 
     if (modalAction === 'enable') {
-      // TODO: activar 2FA
+      // TODO: llamar al servidor con la contraseña y usar su respuesta
+      setSetupData(MOCK_SETUP_DATA);
       return;
     }
 
     // TODO: desactivar 2FA
+  }
+
+  function handleCancelSetup() {
+    setSetupData(null);
+  }
+
+  function handleCompleteSetup() {
+    // TODO: confirmar activación en el servidor
+    setSetupData(null);
   }
 
   const modalCopy =
@@ -50,7 +85,15 @@ export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps)
     <div className="space-y-6">
       <StatusCard isEnabled={isEnabled} />
 
-      {!isEnabled ? (
+      {setupData ? (
+        <TwoFactorSetup
+          totpUri={setupData.totpUri}
+          secretKey={setupData.secretKey}
+          backupCodes={setupData.backupCodes}
+          onComplete={handleCompleteSetup}
+          onCancel={handleCancelSetup}
+        />
+      ) : !isEnabled ? (
         <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
             ¿Por qué activar 2FA?
