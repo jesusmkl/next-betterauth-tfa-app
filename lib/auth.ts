@@ -1,4 +1,5 @@
 import { betterAuth } from 'better-auth';
+import { twoFactor } from 'better-auth/plugins';
 
 // instalar
 // npm install pg
@@ -6,6 +7,9 @@ import { betterAuth } from 'better-auth';
 import { Pool } from 'pg';
 
 export const auth = betterAuth({
+  // Two Factor Authentication
+  plugins: [twoFactor()],
+
   database: new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: true,
