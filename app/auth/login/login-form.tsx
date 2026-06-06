@@ -30,7 +30,18 @@ export function LoginForm() {
           //redirect to the dashboard or sign in page
           console.log('Success...');
         },
-        onError: (ctx) => {
+        onError: async (ctx) => {
+          if (ctx.error.status === 403) {
+            alert(
+              'Email no verificado. Por favor, verifica tu email para continuar.'
+            );
+            await authClient.sendVerificationEmail({
+              email: email,
+              callbackURL: '/', // The redirect URL after verification
+            });
+            return;
+          }
+
           // display the error message
           alert(ctx.error.message);
           console.log('Error...');

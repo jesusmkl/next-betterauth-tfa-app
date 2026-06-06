@@ -5,6 +5,7 @@ import { twoFactor } from 'better-auth/plugins';
 // npm install pg
 // npm install -D @types/pg
 import { Pool } from 'pg';
+import { sendVerificationEmail } from './send-verification-email';
 
 export const auth = betterAuth({
   // Two Factor Authentication
@@ -17,8 +18,20 @@ export const auth = betterAuth({
   // Email Providers
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    // requireEmailVerification: false, // ! al inicio false (para facilitar)
+    requireEmailVerification: true,
   },
+
+  emailVerification: {
+    sendOnSignIn: true,
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url, token }) => {
+      console.log('sendVerificationEmail', { user, url, token });
+      await sendVerificationEmail({ user, url, token });
+    },
+  },
+
   // Social Providers
   socialProviders: {
     google: {
