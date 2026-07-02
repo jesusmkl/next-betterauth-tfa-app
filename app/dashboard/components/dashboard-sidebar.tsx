@@ -24,8 +24,8 @@ export function DashboardSidebar() {
           console.log('Cerrando sesión...');
         },
         onSuccess: () => {
-          console.log('Success...');
-          router.push('/');
+          router.push('/auth/login');
+          router.refresh();
         },
         onError: (error) => {
           console.error(error);

@@ -35,6 +35,8 @@ const session = await auth.api.getSession({
   headers: await headers(), // you need to pass the headers object.
 });
 
+// Actividad para: {session?.user?.name}
+
 export default function DashboardPage() {
   return (
     <>
