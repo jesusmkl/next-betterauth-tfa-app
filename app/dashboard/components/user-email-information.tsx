@@ -1,18 +1,28 @@
 'use client';
+import { authClient } from "@/lib/auth-client" // import the auth client
 
-const placeholderUser = {
-  name: 'Jane Doe',
-  email: 'jane.doe@example.com',
-};
+//const { data: session, error } = await authClient.getSession()
 
 export const UserEmailInformation = () => {
+
+
+    const { 
+        data: session, 
+        isPending, //loading state
+        error, //error object
+        refetch //refetch the session
+    } = authClient.useSession() 
+
+    
+
+
   return (
     <div className="shrink-0 text-right">
       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
-        {placeholderUser.name}
+        {session?.user.name}
       </p>
       <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-        {placeholderUser.email}
+        {session?.user.email}
       </p>
     </div>
   );

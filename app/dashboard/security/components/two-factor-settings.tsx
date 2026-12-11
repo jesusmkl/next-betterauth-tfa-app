@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { PasswordConfirmModal } from './password-confirm-modal';
 import { TwoFactorSetup } from './two-factor-setup';
+import { authClient } from '@/lib/auth-client';
+import { useRouter } from 'next/navigation';
 
 type TwoFactorSettingsProps = {
   isEnabled?: boolean;
@@ -32,6 +34,10 @@ const MOCK_SETUP_DATA: SetupData = {
 };
 
 export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps) {
+
+  const router = useRouter();
+
+
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [modalAction, setModalAction] = useState<'enable' | 'disable'>('enable');
   const [setupData, setSetupData] = useState<SetupData | null>(null);
@@ -45,41 +51,93 @@ export function TwoFactorSettings({ isEnabled = false }: TwoFactorSettingsProps)
     setShowPasswordModal(false);
   }
 
-  function handlePasswordConfirmed(_password: string) {
+  async function handlePasswordConfirmed(_password: string) {
     setShowPasswordModal(false);
 
     if (modalAction === 'enable') {
       // TODO: llamar al servidor con la contraseña y usar su respuesta
-      setSetupData(MOCK_SETUP_DATA);
+      const { data, error } = await authClient.twoFactor.enable({
+        password: _password, // required, The user’s password. Required for email/password accounts.
+        method: "totp", // The 2FA method to enable.
+      });
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      if (data?.method !== 'totp') {
+        alert('No se pudo configurar el segundo factor mediante TOTP.');
+        return;
+      }
+
+      const secretKey =
+        new URL(data.totpURI).searchParams.get('secret') ?? data.totpURI;
+
+      setSetupData({
+        totpUri: data.totpURI,
+        secretKey: data.totpURI,
+        backupCodes: data.backupCodes,
+
+      });
       return;
+
+
     }
 
+
     // TODO: desactivar 2FA
+    const { data, error } = await authClient.twoFactor.disable({
+      password: _password, // The user's password (required for credential accounts)
+    });
+    if (error) {
+      alert("2FA no se pudo desactivar")
+      return;
+    }
+    alert("2FA desactivado");
+    setSetupData(null);
+    router.refresh();
+
   }
 
   function handleCancelSetup() {
     setSetupData(null);
   }
 
-  function handleCompleteSetup() {
+  async function handleCompleteSetup(verificationCode: string) {
+    console.log({ verificationCode })
     // TODO: confirmar activación en el servidor
+    //setSetupData(null);
+    const { data, error } = await authClient.twoFactor.verifyTotp({
+      code: verificationCode, // required, The otp code to verify.
+      trustDevice: false, // If true, the device will be trusted for 30 days. It'll be refreshed on every sign in request within this time.
+    });
+
+    if (error) {
+      alert(error.message)
+      return;
+    }
+
+    console.log(data, error)
+    alert("2FA activado correctamente")
     setSetupData(null);
+    router.refresh();
+
   }
 
   const modalCopy =
     modalAction === 'enable'
       ? {
-          title: 'Confirma tu contraseña',
-          description:
-            'Antes de activar la autenticación en dos pasos, necesitamos verificar que eres tú.',
-          confirmLabel: 'Activar 2FA',
-        }
+        title: 'Confirma tu contraseña',
+        description:
+          'Antes de activar la autenticación en dos pasos, necesitamos verificar que eres tú.',
+        confirmLabel: 'Activar 2FA',
+      }
       : {
-          title: 'Confirma tu contraseña',
-          description:
-            'Antes de desactivar la autenticación en dos pasos, necesitamos verificar que eres tú.',
-          confirmLabel: 'Desactivar 2FA',
-        };
+        title: 'Confirma tu contraseña',
+        description:
+          'Antes de desactivar la autenticación en dos pasos, necesitamos verificar que eres tú.',
+        confirmLabel: 'Desactivar 2FA',
+      };
 
   return (
     <div className="space-y-6">
